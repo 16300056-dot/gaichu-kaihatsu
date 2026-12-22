@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b25">
+<title>害虫駆除道具界隈</title>
+<style>
+:root{--ink:#172b25;--green:#315b49;--lime:#d9f36a;--paper:#f4f5ef;--card:#fff;--muted:#68756d;--line:#dce2d9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:var(--ink);color:white;padding:42px 20px 34px;border-bottom:6px solid var(--lime)}
+.wrap{max-width:1000px;margin:auto}header .eyebrow{color:var(--lime);font-size:.78rem;letter-spacing:.18em;font-weight:800}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.1;margin:12px 0}
+header p{color:#d8e2db;max-width:650px;line-height:1.8;margin:0}
+main{max-width:1000px;margin:28px auto;padding:0 16px 60px}
+.panel,.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 20px #1c39200a}
+.panel h2{margin:0 0 6px;font-size:1.35rem}.hint{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+form{display:grid;gap:12px}label{font-size:.9rem;font-weight:700}
+input[type=text],textarea{width:100%;padding:12px 13px;border:1px solid #cbd5ca;border-radius:10px;font:inherit;background:#fcfdf9;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input[type=file]{width:100%;padding:10px;border:1px dashed #aab9aa;border-radius:10px;background:#f8faf5}
+button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:var(--green);color:white}.primary:hover{background:#244536}
+.secondary{background:#edf1e9;color:var(--ink)}.danger{background:#fff0ed;color:#a33122}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-size:.86rem}
+.toolbar{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 2px 14px;flex-wrap:wrap}
+.toolbar h2{margin:0;font-size:1.5rem}.count{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.post{padding:0;overflow:hidden}.post img{display:block;width:100%;max-height:300px;object-fit:cover;background:#e9eee6}
+.postbody{padding:16px}.post h3{margin:0 0 8px;font-size:1.15rem;overflow-wrap:anywhere}
+.post p{white-space:pre-wrap;line-height:1.7;margin:0 0 14px;overflow-wrap:anywhere}
+.date{color:var(--muted);font-size:.78rem;margin-bottom:10px}
+.empty{border:1px dashed #b8c5b8;border-radius:16px;padding:35px 18px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:.82rem}
+.notice{background:#f0f5df;border-left:4px solid #a6c747;padding:12px 14px;border-radius:8px;color:#3e5134;font-size:.85rem;line-height:1.65;margin-top:16px}
+@media(max-width:560px){header{padding:32px 18px 26px}.panel{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="eyebrow">PEST CONTROL TOOL COMMUNITY</div>
+  <h1>害虫駆除道具界隈</h1>
+  <p>害虫対策の道具・アイデア・試作品を記録する場所。写真と文章を投稿して、開発の記録を残そう。</p>
+ </div>
+</header>
+<main>
+ <section class="panel">
+  <h2 id="formHeading">投稿を追加する</h2>
+  <p class="hint">道具の写真や説明、改良した点などを記録できます。</p>
+  <form id="postForm">
+   <div><label for="title">タイトル</label><input id="title" type="text" maxlength="80" placeholder="例：試作した捕獲網" required></div>
+   <div><label for="body">説明・メモ</label><textarea id="body" maxlength="3000" placeholder="道具の特徴、材料、工夫した点など"></textarea></div>
+   <div><label for="photo">写真（任意・1枚）</label><input id="photo" type="file" accept="image/*"></div>
+   <div class="actions"><button class="primary" id="saveButton" type="submit">投稿する</button><button class="secondary" id="cancelButton" type="button" hidden>編集をやめる</button></div>
+  </form>
+  <div class="notice">投稿内容と写真は、このブラウザ内に保存されます。ほかの人や別の端末とは自動共有されません。公開サイトにする場合は、個人情報や許可のない写真を載せないでください。</div>
+ </section>
+ <div class="toolbar"><h2>投稿一覧</h2><div class="count" id="count">0件</div></div>
+ <section class="grid" id="posts"><div class="empty">まだ投稿はありません。最初の投稿を追加してみよう。</div></section>
+</main>
+<footer>害虫駆除道具界隈 · アイデアと開発記録</footer>
+<script>
+const KEY='gaichu_tool_community_posts_v1';
+let posts=load(), editingId=null;
+const form=document.getElementById('postForm'), titleEl=document.getElementById('title'), bodyEl=document.getElementById('body'), photoEl=document.getElementById('photo');
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(posts));return true}catch(e){alert('保存できませんでした。写真のサイズを小さくして再度お試しください。');return false}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const root=document.getElementById('posts');document.getElementById('count').textContent=posts.length+'件';
+ if(!posts.length){root.innerHTML='<div class="empty">まだ投稿はありません。最初の投稿を追加してみよう。</div>';return}
+ root.innerHTML=posts.map(p=>`<article class="post">
+ ${p.image?`<img src="${p.image}" alt="${escapeHTML(p.title)}">`:''}
+ <div class="postbody"><div class="date">${new Date(p.created).toLocaleString('ja-JP')}</div>
+ <h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body||'')}</p>
+ <div class="actions"><button class="secondary" onclick="editPost('${p.id}')">編集</button><button class="danger" onclick="deletePost('${p.id}')">削除</button></div>
+ </div></article>`).join('');
+}
+function resetForm(){editingId=null;form.reset();document.getElementById('formHeading').textContent='投稿を追加する';document.getElementById('saveButton').textContent='投稿する';document.getElementById('cancelButton').hidden=true}
+function readImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const title=titleEl.value.trim();if(!title)return;
+ let image=null;const file=photoEl.files[0];
+ if(file){if(!file.type.startsWith('image/')){alert('画像ファイルを選んでください。');return}if(file.size>4*1024*1024){alert('写真は4MB以下のものを選んでください。');return}image=await readImage(file)}
+ const old=posts.find(p=>p.id===editingId);
+ const item={id:editingId||String(Date.now())+Math.random().toString(16).slice(2),title,body:bodyEl.value.trim(),image:image||(old?old.image:null),created:old?old.created:new Date().toISOString()};
+ if(old)posts=posts.map(p=>p.id===editingId?item:p);else posts.unshift(item);
+ if(persist()){resetForm();render()}
+});
+window.editPost=id=>{const p=posts.find(x=>x.id===id);if(!p)return;editingId=id;titleEl.value=p.title;bodyEl.value=p.body;photoEl.value='';document.getElementById('formHeading').textContent='投稿を編集する';document.getElementById('saveButton').textContent='変更を保存';document.getElementById('cancelButton').hidden=false;window.scrollTo({top:0,behavior:'smooth'})};
+window.deletePost=id=>{if(!confirm('この投稿を削除しますか？'))return;posts=posts.filter(p=>p.id!==id);if(persist())render()};
+document.getElementById('cancelButton').addEventListener('click',resetForm);
+render();
+</script>
+</body>
+</html>
